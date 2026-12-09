@@ -1279,13 +1279,15 @@ const Som = (() => {
 })();
 
 /* Andamento de teste a pedido de Eder (09/12/2026): 60 bpm — estava
-   rápido a 90, 80 e 70 bpm. Mudar ANDAMENTO_BPM muda os três
-   ponteios e a prévia gerada na viola (músicas sem gravação no
-   YouTube). A prévia das músicas com YouTube é a gravação
-   original, no andamento dela. PASSO_PONTEIO é a semicolcheia
-   a 60 bpm. */
+   rápido a 90, 80 e 70 bpm. Mudar ANDAMENTO_BPM muda os ponteios
+   de Pagode em Brasília e Chora Viola e a prévia gerada na viola
+   (músicas sem gravação no YouTube). A prévia das músicas com
+   YouTube é a gravação original, no andamento dela. O ponteio
+   de Chico Mineiro é 10 bpm mais lento: 50 bpm. PASSO_PONTEIO
+   é a semicolcheia a 60 bpm (0,25 s). */
 const ANDAMENTO_BPM = 60;
-const PASSO_PONTEIO = 60 / ANDAMENTO_BPM / 4; // 0,1667 s
+const PASSO_PONTEIO = 60 / ANDAMENTO_BPM / 4; // 0,25 s
+const PASSO_CHICO = 60 / 50 / 4; // 0,30 s — Chico Mineiro a 50 bpm
 
 /* =========================================================
    Ponteios das modas — 1º Chico Mineiro, 2º Pagode em
@@ -1297,7 +1299,7 @@ const PASSO_PONTEIO = 60 / ANDAMENTO_BPM / 4; // 0,1667 s
    ========================================================= */
 const PONTEIOS = [
   {
-    id: 'chico-mineiro', titulo: 'Chico Mineiro', passo: PASSO_PONTEIO, final: [0,0,0,0,0],
+    id: 'chico-mineiro', titulo: 'Chico Mineiro', passo: PASSO_CHICO, final: [0,0,0,0,0],
     desc: 'Introdução em terças, no ritmo de moda de viola.',
     notas: [[4,4,3,5],[4,5,3,7],[4,7,3,9],[4,9,3,10],[4,9,3,10],[4,9,3,10],[4,9,3,10],[4,11,3,12],[4,11,3,12],[4,11,3,12],[4,9,3,10],[4,7,3,9],[4,7,3,9],[4,7,3,9],[4,7,3,9],[4,12,3,14],[4,12,3,14],[4,12,3,14],[4,12,3,14],[4,11,3,12],[4,11,3,12],[4,9,3,10],[4,9,3,10],[4,7,3,9],[4,7,3,9],[4,5,3,7],[4,5,3,7],[4,4,3,5]]
   },
