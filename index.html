@@ -271,10 +271,6 @@ html.calma .vagalumes{display:none!important}
 .meta .rotulo{font-weight:700;color:var(--ink)}
 .musica .acoes{display:flex;flex-wrap:wrap;gap:.45rem;justify-content:flex-end}
 .btn-ouvir.tocando{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.yt30{grid-column:1/-1}
-.yt30[hidden]{display:none}
-.yt30 iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:14px;background:#000;display:block}
-.yt30-nota{font-size:.92rem;color:var(--ink-2);margin-top:.45rem}
 .vazio{padding:1.5rem 0 1.5rem clamp(46px,7vw,88px);color:var(--ink-2)}
 @media (max-width:760px){.musica{grid-template-columns:1fr}.musica .acoes{justify-content:flex-start}}
 
@@ -1477,7 +1473,6 @@ function renderMusicas() {
         ${m.youtube ? `<a class="btn pequeno claro" href="${esc(m.youtube)}" target="_blank" rel="noopener" onclick="pararPrevia()" title="Abre a gravação completa no YouTube, em nova aba">Ouvir completa no YouTube ↗</a>` : ''}
         <button class="btn pequeno claro" data-cifra="${esc(m.id)}">Ver cifra</button>
       </div>
-      <div class="yt30" data-yt="${esc(m.id)}" hidden></div>
     </li>`).join('') : `<li class="vazio">Nenhuma música encontrada. Tente outro nome ou escolha “Todos”.</li>`;
   observarLinhaTocando();
 }
@@ -1574,8 +1569,8 @@ function renderTudo() {
 /* =========================================================
    Prévia de 30 segundos + mini player
    ========================================================= */
-const Player = { st: null, yt: null };
-function idTocando() { return Player.st ? Player.st.id : (Player.yt ? Player.yt.id : null); }
+const Player = { st: null, au: null };
+function idTocando() { return Player.st ? Player.st.id : (Player.au ? Player.au.id : null); }
 const fmtSeg = s => `0:${String(Math.max(0, s)).padStart(2, '0')}`;
 function progressao(m) {
   let acs = (m.cifra || '').match(/\[([^\]]+)\]/g) || [];
@@ -1586,48 +1581,48 @@ function progressao(m) {
 }
 function tocarPrevia(id) {
   const m = D.musicas.find(x => x.id === id); if (!m) return;
-  const mesma = (Player.st && Player.st.id === id) || (Player.yt && Player.yt.id === id);
+  const mesma = (Player.st && Player.st.id === id) || (Player.au && Player.au.id === id);
   pararPrevia();
   if (mesma) return;
   const vid = m.youtube ? ytId(m.youtube) : '';
-  if (vid) { tocarOriginal30s(m, vid); return; }
+  if (vid) { tocarAudio30s(m, vid); return; }
+  tocarPreviaViola(m);
+}
+function tocarPreviaViola(m) {
   const ctx = Som.init(); if (!ctx) { aviso('Este navegador não permite tocar som.'); return; }
   const rit = RITMOS[m.ritmo] || RITMOS['Toada'];
   const bus = Som.criarBus();
   const t0 = ctx.currentTime + .1;
-  Player.st = { id, titulo: m.titulo, rit, bus, acs: progressao(m), tempo: 60 / rit.bpm, t0, fim: t0 + 30, prox: t0, compasso: 0 };
+  Player.st = { id: m.id, titulo: m.titulo, rit, bus, acs: progressao(m), tempo: 60 / rit.bpm, t0, fim: t0 + 30, prox: t0, compasso: 0 };
   Player.st.timer = setInterval(agendar, 25); agendar();
   $('#miniTitulo').textContent = m.titulo;
   renderMusicas(); relogio();
 }
-function tocarOriginal30s(m, vid) {
-  renderMusicas();
-  const caixa = document.querySelector(`.musica[data-id="${CSS.escape(m.id)}"] .yt30`);
-  if (!caixa) return;
-  caixa.hidden = false;
-  caixa.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${vid}?autoplay=1&rel=0&enablejsapi=1" title="Gravação original: ${esc(m.titulo)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe><p class="yt30-nota">Gravação original — os 30 s iniciais. <a href="${esc(m.youtube)}" target="_blank" rel="noopener">Ouvir completa no YouTube ↗</a></p>`;
-  Player.yt = { id: m.id, titulo: m.titulo, youtube: m.youtube, fim: Date.now() + 30000, timer: null };
+// Prévia de 30 s: toca o áudio extraído da gravação original (audio/<id>-30s.mp3),
+// sem abrir o YouTube. Se o arquivo falhar, volta para a prévia gerada na viola.
+function tocarAudio30s(m, vid) {
+  const audio = new Audio(`audio/${vid}-30s.mp3`);
+  audio.preload = 'auto';
+  Player.au = { id: m.id, titulo: m.titulo, audio };
   $('#miniTitulo').textContent = m.titulo + ' — gravação original';
-  Player.yt.timer = setInterval(relogioYT, 250);
-  relogioYT();
+  renderMusicas();
+  const atualizar = () => {
+    if (!Player.au || Player.au.audio !== audio) return;
+    const rest = Math.max(0, 30 - audio.currentTime);
+    $('#miniTempo').textContent = 'Faltam ' + fmtSeg(Math.ceil(rest));
+    const b = document.querySelector(`[data-ouvir="${CSS.escape(m.id)}"]`); if (b) b.textContent = '■ Parar ' + fmtSeg(Math.ceil(rest));
+  };
+  const voltarViola = () => {
+    if (!Player.au || Player.au.audio !== audio) return;
+    Player.au = null;
+    aviso('Não consegui carregar a gravação. Tocando a prévia na viola.');
+    tocarPreviaViola(m);
+  };
+  audio.addEventListener('timeupdate', atualizar);
+  audio.addEventListener('ended', () => { if (Player.au && Player.au.audio === audio) pararPrevia(); });
+  audio.addEventListener('error', voltarViola);
+  audio.play().then(atualizar).catch(voltarViola);
   observarLinhaTocando();
-}
-function relogioYT() {
-  const yt = Player.yt; if (!yt) return;
-  const rest = Math.max(0, yt.fim - Date.now());
-  const txt = fmtSeg(Math.ceil(rest / 1000));
-  $('#miniTempo').textContent = 'Faltam ' + txt;
-  const b = document.querySelector(`[data-ouvir="${CSS.escape(yt.id)}"]`); if (b) b.textContent = '■ Parar ' + txt;
-  if (rest > 0) return;
-  const fr = document.querySelector(`.musica[data-id="${CSS.escape(yt.id)}"] .yt30 iframe`);
-  if (fr && fr.contentWindow) fr.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'pauseVideo', args: [] }), '*');
-  clearInterval(yt.timer);
-  const url = yt.youtube, id = yt.id;
-  Player.yt = null;
-  $('#mini').hidden = true;
-  if (b) b.textContent = '▶ Ouvir 30s';
-  const nota = document.querySelector(`.musica[data-id="${CSS.escape(id)}"] .yt30-nota`);
-  if (nota) nota.innerHTML = `Prévia de 30 s encerrada. <a href="${esc(url)}" target="_blank" rel="noopener">Ouvir completa no YouTube ↗</a>`;
 }
 function agendar() {
   const st = Player.st; if (!st) return;
@@ -1656,7 +1651,7 @@ function relogio() {
   st.raf = requestAnimationFrame(relogio);
 }
 function pararPrevia() {
-  if (Player.yt) { clearInterval(Player.yt.timer); Player.yt = null; }
+  if (Player.au) { const a = Player.au.audio; try { a.pause(); a.removeAttribute('src'); a.load(); } catch (e) {} Player.au = null; }
   const st = Player.st;
   if (st) {
     clearInterval(st.timer); cancelAnimationFrame(st.raf);
