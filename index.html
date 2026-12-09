@@ -922,16 +922,60 @@ const LOGO_REAL = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1
    Dados padrão (edite pela Área Logada)
    ========================================================= */
 
-const cifraBase = (tom, v) => `# Introdução
-[${tom}] [${v}7] [${tom}]
+// Cifras da primeira parte conferidas em 09/12/2026 em cifras publicadas
+// (Tristeza do Jeca, Luar do Sertão, Cuitelinho e Rio de Lágrimas).
+const CIFRA_JECA = `# Introdução
+[A] [B7] [E] [C#m] [F#m] [B7] [E]
 
-# Base de referência
-[${tom}] [${tom}] [${v}7] [${v}7]
-[${v}7] [${v}7] [${tom}] [${tom}]
+# Primeira parte
+[E]Nestes versos tão singelos
+minha bela, meu a[A]mor
+[E]pra você quero contar
+o meu sofrer e a minha [B7]dor
+[A]Eu sou como o sabiá
+quando canta é só tris[B7]teza
+desde o galho onde ele es[E]tá`;
 
-# Como completar
-Cole aqui a letra com os acordes entre colchetes, assim: [${tom}]quando o sol vem [${v}7]clareando.
-Linhas que começam com # viram títulos de parte.`;
+const CIFRA_LUAR = `# Introdução
+[D] [A7] [D] [A7] [D]
+
+# Refrão
+[D]Não há, ó gente, ó [Em]não
+[A7]luar como esse do ser[D]tão
+
+# Primeira parte
+[D]Ó, que saudade do luar da minha [Em]terra
+[A7]lá na serra branquejando folhas secas pelo [D]chão
+[D]Este luar cá da cidade tão es[Em]curo
+[A7]não tem aquela saudade do luar lá do ser[D]tão`;
+
+const CIFRA_CUITELINHO = `# Introdução
+[A] [E] [A] [E] [A]
+
+# Primeira parte
+[A]Cheguei na beira do porto
+onde as ondas se es[E]paia
+[A]as garça dá meia volta
+e senta na beira da [E]praia
+[A]e o cuitelinho não gosta
+que o botão de rosa [E]caia, ai`;
+
+const CIFRA_RIO = `# Introdução
+[E] [A] [B7] [E] [B7] [E]
+
+# Primeira parte
+[E]O rio de Piraci[A]caba
+vai jogar água pra [B7]fora
+[E]quando chegar a água
+dos olhos de alguém que [B7]chora [E]
+[E]quando chegar a água
+dos olhos de alguém que [B7]chora [E]
+
+# Segunda parte
+[E]Lá no bairro que eu moro
+só existe uma na[F#m]scente
+a nascente dos meus [B7]olhos
+já formou água cor[E]rente`;
 
 const CIFRA_CHICO = `# Introdução
 [A] [B7] [E] [B7] [E]
@@ -1020,11 +1064,11 @@ const DEFAULTS = {
     { id:'i6', nome:'Nome do integrante', funcao:'Viola e voz', instagram:'', foto:'' }
   ],
   musicas: [
-    { id:'m2', titulo:'Tristeza do Jeca', compositor:'Angelino de Oliveira', ritmo:'Toada', tom:'E', youtube:'https://www.youtube.com/watch?v=AR4X44wXL_U', cifra: cifraBase('E','B') },
-    { id:'m3', titulo:'Luar do Sertão', compositor:'Catulo da Paixão Cearense e João Pernambuco', ritmo:'Toada', tom:'D', youtube:'https://www.youtube.com/watch?v=JzPFyCJgk5s', cifra: cifraBase('D','A') },
-    { id:'m4', titulo:'Cuitelinho', compositor:'Folclore, adaptação de Paulo Vanzolini e Antônio Xandó', ritmo:'Guarânia', tom:'A', youtube:'https://www.youtube.com/watch?v=sANzim7D_oI', cifra: cifraBase('A','E') },
+    { id:'m2', titulo:'Tristeza do Jeca', compositor:'Angelino de Oliveira', ritmo:'Toada', tom:'E', youtube:'https://www.youtube.com/watch?v=AR4X44wXL_U', cifra: CIFRA_JECA },
+    { id:'m3', titulo:'Luar do Sertão', compositor:'Catulo da Paixão Cearense e João Pernambuco', ritmo:'Toada', tom:'D', youtube:'https://www.youtube.com/watch?v=JzPFyCJgk5s', cifra: CIFRA_LUAR },
+    { id:'m4', titulo:'Cuitelinho', compositor:'Folclore, adaptação de Paulo Vanzolini e Antônio Xandó', ritmo:'Guarânia', tom:'A', youtube:'https://www.youtube.com/watch?v=sANzim7D_oI', cifra: CIFRA_CUITELINHO },
     { id:'m5', titulo:'Pagode em Brasília', compositor:'Teddy Vieira e Lourival dos Santos', ritmo:'Pagode', tom:'E', youtube:'https://www.youtube.com/watch?v=lpGGNA6_920', cifra: CIFRA_PAGODE },
-    { id:'m6', titulo:'Rio de Lágrimas', compositor:'Lourival dos Santos, Tião Carreiro e Piraci', ritmo:'Cururu', tom:'E', youtube:'https://www.youtube.com/watch?v=ywtftEOzSME', cifra: cifraBase('E','B') },
+    { id:'m6', titulo:'Rio de Lágrimas', compositor:'Lourival dos Santos, Tião Carreiro e Piraci', ritmo:'Cururu', tom:'E', youtube:'https://www.youtube.com/watch?v=ywtftEOzSME', cifra: CIFRA_RIO },
     { id:'m7', titulo:'Chico Mineiro', compositor:'Tonico e Francisco Ribeiro', ritmo:'Moda de viola', tom:'E', youtube:'https://www.youtube.com/watch?v=pt9fBcOaDRI', cifra: CIFRA_CHICO },
     { id:'m8', titulo:'Chora Viola', compositor:'Tião Carreiro e Lourival dos Santos', ritmo:'Pagode', tom:'E', youtube:'https://www.youtube.com/watch?v=7ODUHvbqcNs', cifra: CIFRA_CHORA }
   ],
@@ -1075,6 +1119,9 @@ function normalizar(d) {
   // Links do YouTube publicados depois: quem já tinha os dados salvos
   // no navegador, sem o link, passa a receber o link padrão da música.
   n.musicas.forEach(x => { if (!x.youtube) { const pad = DEFAULTS.musicas.find(y => y.id === x.id); if (pad && pad.youtube) x.youtube = pad.youtube; } });
+  // Cifras completas publicadas depois: quem tinha a base de exemplo
+  // ("Cole aqui a letra") salva no navegador passa a ver a cifra real.
+  n.musicas.forEach(x => { if (x.cifra && x.cifra.includes('Cole aqui a letra')) { const pad = DEFAULTS.musicas.find(y => y.id === x.id); if (pad && pad.cifra) x.cifra = pad.cifra; } });
   return n;
 }
 async function carregarDados() {
@@ -1738,8 +1785,11 @@ function rolar(ts) {
    Diálogos
    ========================================================= */
 function abrirDialogo(d) {
-  if (!d.open) d.showModal();
-  gsap.fromTo(d, { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: .38, ease: 'power3.out' });
+  // Abertura imediata, sem animação: a entrada animada atrasava ~1 s e
+  // no celular parecia que o modal não abria (09/12/2026). Também não
+  // depende mais do GSAP: o modal abre mesmo se o CDN falhar.
+  if (d.open) return;
+  d.showModal();
 }
 $$('dialog').forEach(d => {
   d.addEventListener('click', e => { if (e.target === d) d.close(); });
@@ -1967,7 +2017,7 @@ function montarTampo() {
   tampo.addEventListener('pointercancel', () => { ultX = null; });
   $$('.par', tampo).forEach(p => p.addEventListener('click', e => { if (e.detail === 0) { const i = +p.dataset.par; Som.dupla(i, 0, 0, .7); vibrar($$('.corda', p), 3); } }));
   $('#btnPonteio').addEventListener('click', () => { const p = tocarPonteioDaVez(); gsap.killDelayedCallsTo(vibrar); $$('.par', tampo).forEach((par, i) => gsap.delayedCall(i * p.passo, () => vibrar($$('.corda', par), 3))); });
-  $('#btnRasqueado').addEventListener('click', () => { Som.rasgo([0, 0, 0, 0, 0], 0, 'baixo', .6); $$('.corda', tampo).forEach((c, k) => gsap.delayedCall(k * .009, () => vibrar(c, 3))); });
+  $('#btnRasqueado').addEventListener('click', () => { Som.rasgo([0, 0, 0, 0, 0], 0, 'baixo', .6); prosa('<b>Rasqueado em Mi</b><br>As cinco duplas soltas, de uma vez só.<small>Arraste o dedo nas cordas para tocar uma dupla de cada vez</small>'); $$('.corda', tampo).forEach((c, k) => gsap.delayedCall(k * .009, () => vibrar(c, 3))); });
 }
 
 /* =========================================================
