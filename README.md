@@ -3,7 +3,7 @@
 Site interativo do grupo Amigos da Viola de Atibaia (Atibaia – SP).
 Lema: Amizade, Música e Tradição!
 
-Publicado em: https://ederdandan.github.io/amigosdaviolaatibais_v1/
+Publicado em: https://ederdandan.github.io/amigosdavioladeatibaia-v1/
 
 ## O que tem
 
