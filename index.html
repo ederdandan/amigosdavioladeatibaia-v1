@@ -1267,6 +1267,12 @@ const Som = (() => {
   };
 })();
 
+/* Andamento de teste a pedido de Eder (09/12/2026): 90 bpm.
+   Mudar ANDAMENTO_BPM muda a prévia de 30s do repertório e os
+   três ponteios juntos. PASSO_PONTEIO é a semicolcheia a 90 bpm. */
+const ANDAMENTO_BPM = 90;
+const PASSO_PONTEIO = 60 / ANDAMENTO_BPM / 4; // 0,1667 s
+
 /* =========================================================
    Ponteios das modas — 1º Chico Mineiro, 2º Pagode em
    Brasília, 3º Chora Viola, depois volta ao Chico.
@@ -1277,19 +1283,19 @@ const Som = (() => {
    ========================================================= */
 const PONTEIOS = [
   {
-    id: 'chico-mineiro', titulo: 'Chico Mineiro', passo: .15, final: [0,0,0,0,0],
+    id: 'chico-mineiro', titulo: 'Chico Mineiro', passo: PASSO_PONTEIO, final: [0,0,0,0,0],
     desc: 'Introdução em terças, no ritmo de moda de viola.',
     notas: [[4,4,3,5],[4,5,3,7],[4,7,3,9],[4,9,3,10],[4,9,3,10],[4,9,3,10],[4,9,3,10],[4,11,3,12],[4,11,3,12],[4,11,3,12],[4,9,3,10],[4,7,3,9],[4,7,3,9],[4,7,3,9],[4,7,3,9],[4,12,3,14],[4,12,3,14],[4,12,3,14],[4,12,3,14],[4,11,3,12],[4,11,3,12],[4,9,3,10],[4,9,3,10],[4,7,3,9],[4,7,3,9],[4,5,3,7],[4,5,3,7],[4,4,3,5]]
   },
   {
-    id: 'pagode-brasilia', titulo: 'Pagode em Brasília', passo: .11, final: [0,0,0,0,0],
-    desc: 'Recortado do pagode, mais ligeiro, com a corda solta entre as notas.',
+    id: 'pagode-brasilia', titulo: 'Pagode em Brasília', passo: PASSO_PONTEIO, final: [0,0,0,0,0],
+    desc: 'Recortado do pagode, com a corda solta entre as notas.',
     notas: [[4,0,3,0],[4,11,3,12],[4,0,3,0],[4,2,3,4],[4,0,3,0],[4,5,3,7],[4,0,3,0],[4,4,3,5],[4,0,3,0],[4,7,3,9],[4,0,3,0],[4,2,3,4],[4,0,3,0],[4,5,3,7],[4,0,3,0],[4,4,3,5],[4,0,3,0],[4,7,3,9],[4,0,3,0],[4,9,3,10],[4,0,3,0],[4,11,3,12]]
   },
   {
-    id: 'chora-viola', titulo: 'Chora Viola', passo: .18, final: [0,0,0,0,0],
+    id: 'chora-viola', titulo: 'Chora Viola', passo: PASSO_PONTEIO, final: [0,0,0,0,0],
     desc: 'Introdução chorada, com o arraste 7 para 10 e a descida no fim.',
-    notas: [[4,7,3,9,.09],[4,10,3,12,.22],[4,10,3,12,.18],[4,9,3,10,.18],[4,7,3,9,.3],[4,0,3,0,.28],[4,7,3,9,.09],[4,10,3,12,.22],[4,10,3,12,.18],[4,9,3,10,.18],[4,7,3,9,.3],[4,0,3,0,.28],[4,7,null,null,.2],[4,5,null,null,.2],[4,4,null,null,.2],[4,2,null,null,.2],[4,0,null,null,.35]]
+    notas: [[4,7,3,9,0.09],[4,10,3,12,0.22],[4,10,3,12,0.18],[4,9,3,10,0.18],[4,7,3,9,0.3],[4,0,3,0,0.28],[4,7,3,9,0.09],[4,10,3,12,0.22],[4,10,3,12,0.18],[4,9,3,10,0.18],[4,7,3,9,0.3],[4,0,3,0,0.28],[4,7,null,null,0.2],[4,5,null,null,0.2],[4,4,null,null,0.2],[4,2,null,null,0.2],[4,0,null,null,0.35]] // durações originais mantidas: já mais lentas que 90 bpm
   }
 ];
 let ponteioIdx = 0;
@@ -1349,13 +1355,13 @@ function diagrama(nome) {
   return s + '</svg>';
 }
 const RITMOS = {
-  'Toada':         { bpm: 78,  tempos: 2, ev: [[0,'b'],[1,'d'],[1.5,'u']] },
-  'Moda de viola': { bpm: 86,  tempos: 2, ev: [[0,'b'],[.5,'a2'],[1,'a3'],[1.5,'a4']] },
-  'Pagode':        { bpm: 104, tempos: 2, ev: [[0,'d'],[.75,'d'],[1.25,'u'],[1.5,'d']] },
-  'Cururu':        { bpm: 94,  tempos: 2, ev: [[0,'b'],[.5,'d'],[1,'b'],[1.5,'d'],[1.75,'u']] },
-  'Cateretê':      { bpm: 112, tempos: 2, ev: [[0,'d'],[.5,'u'],[.75,'d'],[1,'d'],[1.5,'u']] },
-  'Guarânia':      { bpm: 72,  tempos: 3, ev: [[0,'b'],[1,'d'],[2,'d'],[2.5,'u']] },
-  'Valseado':      { bpm: 100, tempos: 3, ev: [[0,'b'],[1,'d'],[2,'d']] }
+  'Toada':         { bpm: ANDAMENTO_BPM,  tempos: 2, ev: [[0,'b'],[1,'d'],[1.5,'u']] },
+  'Moda de viola': { bpm: ANDAMENTO_BPM,  tempos: 2, ev: [[0,'b'],[.5,'a2'],[1,'a3'],[1.5,'a4']] },
+  'Pagode':        { bpm: ANDAMENTO_BPM, tempos: 2, ev: [[0,'d'],[.75,'d'],[1.25,'u'],[1.5,'d']] },
+  'Cururu':        { bpm: ANDAMENTO_BPM,  tempos: 2, ev: [[0,'b'],[.5,'d'],[1,'b'],[1.5,'d'],[1.75,'u']] },
+  'Cateretê':      { bpm: ANDAMENTO_BPM, tempos: 2, ev: [[0,'d'],[.5,'u'],[.75,'d'],[1,'d'],[1.5,'u']] },
+  'Guarânia':      { bpm: ANDAMENTO_BPM,  tempos: 3, ev: [[0,'b'],[1,'d'],[2,'d'],[2.5,'u']] },
+  'Valseado':      { bpm: ANDAMENTO_BPM, tempos: 3, ev: [[0,'b'],[1,'d'],[2,'d']] }
 };
 
 /* =========================================================
