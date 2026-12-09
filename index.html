@@ -266,6 +266,10 @@ html.calma .vagalumes{display:none!important}
 .meta .rotulo{font-weight:700;color:var(--ink)}
 .musica .acoes{display:flex;flex-wrap:wrap;gap:.45rem;justify-content:flex-end}
 .btn-ouvir.tocando{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.yt30{grid-column:1/-1}
+.yt30[hidden]{display:none}
+.yt30 iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:14px;background:#000;display:block}
+.yt30-nota{font-size:.92rem;color:var(--ink-2);margin-top:.45rem}
 .vazio{padding:1.5rem 0 1.5rem clamp(46px,7vw,88px);color:var(--ink-2)}
 @media (max-width:760px){.musica{grid-template-columns:1fr}.musica .acoes{justify-content:flex-start}}
 
@@ -730,7 +734,7 @@ dialog::backdrop{background:rgba(8,12,30,.6)}
     <div class="miolo">
       <div class="cabeca">
         <h2 id="tRep">Repertório e cifras</h2>
-        <p>Modas, toadas, pagodes e cururus. Ouça uma prévia de 30 segundos na viola ou abra a cifra para tocar junto.</p>
+        <p>Modas, toadas, pagodes e cururus. Ouça os 30 segundos iniciais da gravação original ou abra a cifra para tocar junto.</p>
       </div>
       <div class="caderno">
         <div class="busca">
@@ -1031,13 +1035,13 @@ const DEFAULTS = {
   ],
   musicas: [
     { id:'m1', titulo:'Moda da Pedra Grande', compositor:'Letra de exemplo do site', ritmo:'Toada', tom:'E', youtube:'', cifra: CIFRA_EXEMPLO },
-    { id:'m2', titulo:'Tristeza do Jeca', compositor:'Angelino de Oliveira', ritmo:'Toada', tom:'E', youtube:'', cifra: cifraBase('E','B') },
-    { id:'m3', titulo:'Luar do Sertão', compositor:'Catulo da Paixão Cearense e João Pernambuco', ritmo:'Toada', tom:'D', youtube:'', cifra: cifraBase('D','A') },
-    { id:'m4', titulo:'Cuitelinho', compositor:'Folclore, adaptação de Paulo Vanzolini e Antônio Xandó', ritmo:'Guarânia', tom:'A', youtube:'', cifra: cifraBase('A','E') },
-    { id:'m5', titulo:'Pagode em Brasília', compositor:'Teddy Vieira e Lourival dos Santos', ritmo:'Pagode', tom:'E', youtube:'', cifra: CIFRA_PAGODE },
-    { id:'m6', titulo:'Rio de Lágrimas', compositor:'Lourival dos Santos, Tião Carreiro e Piraci', ritmo:'Cururu', tom:'E', youtube:'', cifra: cifraBase('E','B') },
-    { id:'m7', titulo:'Chico Mineiro', compositor:'Tonico e Francisco Ribeiro', ritmo:'Moda de viola', tom:'E', youtube:'', cifra: CIFRA_CHICO },
-    { id:'m8', titulo:'Chora Viola', compositor:'Tião Carreiro e Lourival dos Santos', ritmo:'Pagode', tom:'E', youtube:'', cifra: CIFRA_CHORA }
+    { id:'m2', titulo:'Tristeza do Jeca', compositor:'Angelino de Oliveira', ritmo:'Toada', tom:'E', youtube:'https://www.youtube.com/watch?v=AR4X44wXL_U', cifra: cifraBase('E','B') },
+    { id:'m3', titulo:'Luar do Sertão', compositor:'Catulo da Paixão Cearense e João Pernambuco', ritmo:'Toada', tom:'D', youtube:'https://www.youtube.com/watch?v=JzPFyCJgk5s', cifra: cifraBase('D','A') },
+    { id:'m4', titulo:'Cuitelinho', compositor:'Folclore, adaptação de Paulo Vanzolini e Antônio Xandó', ritmo:'Guarânia', tom:'A', youtube:'https://www.youtube.com/watch?v=sANzim7D_oI', cifra: cifraBase('A','E') },
+    { id:'m5', titulo:'Pagode em Brasília', compositor:'Teddy Vieira e Lourival dos Santos', ritmo:'Pagode', tom:'E', youtube:'https://www.youtube.com/watch?v=lpGGNA6_920', cifra: CIFRA_PAGODE },
+    { id:'m6', titulo:'Rio de Lágrimas', compositor:'Lourival dos Santos, Tião Carreiro e Piraci', ritmo:'Cururu', tom:'E', youtube:'https://www.youtube.com/watch?v=ywtftEOzSME', cifra: cifraBase('E','B') },
+    { id:'m7', titulo:'Chico Mineiro', compositor:'Tonico e Francisco Ribeiro', ritmo:'Moda de viola', tom:'E', youtube:'https://www.youtube.com/watch?v=pt9fBcOaDRI', cifra: CIFRA_CHICO },
+    { id:'m8', titulo:'Chora Viola', compositor:'Tião Carreiro e Lourival dos Santos', ritmo:'Pagode', tom:'E', youtube:'https://www.youtube.com/watch?v=7ODUHvbqcNs', cifra: CIFRA_CHORA }
   ],
   agenda: [
     { id:'a1', data:'2026-12-19', hora:'19:00', evento:'Cantoria de fim de ano', local:'Local a confirmar', cidade:'Atibaia – SP', obs:'Data de exemplo: confirme pelo WhatsApp.' },
@@ -1077,6 +1081,9 @@ function normalizar(d) {
   ['integrantes','musicas','agenda','videos','instagram','parceiros'].forEach(k => {
     if (Array.isArray(d[k])) n[k] = d[k].map(x => Object.assign({ id: uid() }, x));
   });
+  // Links do YouTube publicados depois: quem já tinha os dados salvos
+  // no navegador, sem o link, passa a receber o link padrão da música.
+  n.musicas.forEach(x => { if (!x.youtube) { const pad = DEFAULTS.musicas.find(y => y.id === x.id); if (pad && pad.youtube) x.youtube = pad.youtube; } });
   return n;
 }
 async function carregarDados() {
@@ -1268,9 +1275,11 @@ const Som = (() => {
 })();
 
 /* Andamento de teste a pedido de Eder (09/12/2026): 60 bpm — estava
-   rápido a 90, 80 e 70 bpm. Mudar ANDAMENTO_BPM muda a prévia de
-   30s do repertório e os três ponteios juntos. PASSO_PONTEIO é a
-   semicolcheia a 60 bpm. */
+   rápido a 90, 80 e 70 bpm. Mudar ANDAMENTO_BPM muda os três
+   ponteios e a prévia gerada na viola (músicas sem gravação no
+   YouTube). A prévia das músicas com YouTube é a gravação
+   original, no andamento dela. PASSO_PONTEIO é a semicolcheia
+   a 60 bpm. */
 const ANDAMENTO_BPM = 60;
 const PASSO_PONTEIO = 60 / ANDAMENTO_BPM / 4; // 0,1667 s
 
@@ -1456,10 +1465,11 @@ function renderMusicas() {
       <div><h3>${esc(m.titulo)}</h3>
         <p class="meta">${m.compositor ? `<span>${esc(m.compositor)}</span>` : ''}${m.ritmo ? `<span><span class="rotulo">Ritmo:</span> ${esc(m.ritmo)}</span>` : ''}${m.tom ? `<span><span class="rotulo">Tom:</span> ${esc(m.tom)}</span>` : ''}</p></div>
       <div class="acoes">
-        <button class="btn pequeno btn-ouvir${Player.st && Player.st.id === m.id ? ' tocando' : ''}" data-ouvir="${esc(m.id)}">▶ Ouvir 30s</button>
+        <button class="btn pequeno btn-ouvir${idTocando() === m.id ? ' tocando' : ''}" data-ouvir="${esc(m.id)}" title="${m.youtube ? 'Ouvir os 30 s iniciais da gravação original' : 'Prévia de 30s gerada na viola — esta música não tem gravação original no YouTube'}">▶ Ouvir 30s</button>
+        ${m.youtube ? `<a class="btn pequeno claro" href="${esc(m.youtube)}" target="_blank" rel="noopener" onclick="pararPrevia()" title="Abre a gravação completa no YouTube, em nova aba">Ouvir completa no YouTube ↗</a>` : ''}
         <button class="btn pequeno claro" data-cifra="${esc(m.id)}">Ver cifra</button>
-        ${m.youtube ? `<a class="btn pequeno claro" href="${esc(m.youtube)}" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-yt"/></svg>YouTube</a>` : ''}
       </div>
+      <div class="yt30" data-yt="${esc(m.id)}" hidden></div>
     </li>`).join('') : `<li class="vazio">Nenhuma música encontrada. Tente outro nome ou escolha “Todos”.</li>`;
   observarLinhaTocando();
 }
@@ -1556,7 +1566,8 @@ function renderTudo() {
 /* =========================================================
    Prévia de 30 segundos + mini player
    ========================================================= */
-const Player = { st: null };
+const Player = { st: null, yt: null };
+function idTocando() { return Player.st ? Player.st.id : (Player.yt ? Player.yt.id : null); }
 const fmtSeg = s => `0:${String(Math.max(0, s)).padStart(2, '0')}`;
 function progressao(m) {
   let acs = (m.cifra || '').match(/\[([^\]]+)\]/g) || [];
@@ -1567,9 +1578,11 @@ function progressao(m) {
 }
 function tocarPrevia(id) {
   const m = D.musicas.find(x => x.id === id); if (!m) return;
-  const mesma = Player.st && Player.st.id === id;
+  const mesma = (Player.st && Player.st.id === id) || (Player.yt && Player.yt.id === id);
   pararPrevia();
   if (mesma) return;
+  const vid = m.youtube ? ytId(m.youtube) : '';
+  if (vid) { tocarOriginal30s(m, vid); return; }
   const ctx = Som.init(); if (!ctx) { aviso('Este navegador não permite tocar som.'); return; }
   const rit = RITMOS[m.ritmo] || RITMOS['Toada'];
   const bus = Som.criarBus();
@@ -1578,6 +1591,35 @@ function tocarPrevia(id) {
   Player.st.timer = setInterval(agendar, 25); agendar();
   $('#miniTitulo').textContent = m.titulo;
   renderMusicas(); relogio();
+}
+function tocarOriginal30s(m, vid) {
+  renderMusicas();
+  const caixa = document.querySelector(`.musica[data-id="${CSS.escape(m.id)}"] .yt30`);
+  if (!caixa) return;
+  caixa.hidden = false;
+  caixa.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${vid}?autoplay=1&rel=0&enablejsapi=1" title="Gravação original: ${esc(m.titulo)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe><p class="yt30-nota">Gravação original — os 30 s iniciais. <a href="${esc(m.youtube)}" target="_blank" rel="noopener">Ouvir completa no YouTube ↗</a></p>`;
+  Player.yt = { id: m.id, titulo: m.titulo, youtube: m.youtube, fim: Date.now() + 30000, timer: null };
+  $('#miniTitulo').textContent = m.titulo + ' — gravação original';
+  Player.yt.timer = setInterval(relogioYT, 250);
+  relogioYT();
+  observarLinhaTocando();
+}
+function relogioYT() {
+  const yt = Player.yt; if (!yt) return;
+  const rest = Math.max(0, yt.fim - Date.now());
+  const txt = fmtSeg(Math.ceil(rest / 1000));
+  $('#miniTempo').textContent = 'Faltam ' + txt;
+  const b = document.querySelector(`[data-ouvir="${CSS.escape(yt.id)}"]`); if (b) b.textContent = '■ Parar ' + txt;
+  if (rest > 0) return;
+  const fr = document.querySelector(`.musica[data-id="${CSS.escape(yt.id)}"] .yt30 iframe`);
+  if (fr && fr.contentWindow) fr.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'pauseVideo', args: [] }), '*');
+  clearInterval(yt.timer);
+  const url = yt.youtube, id = yt.id;
+  Player.yt = null;
+  $('#mini').hidden = true;
+  if (b) b.textContent = '▶ Ouvir 30s';
+  const nota = document.querySelector(`.musica[data-id="${CSS.escape(id)}"] .yt30-nota`);
+  if (nota) nota.innerHTML = `Prévia de 30 s encerrada. <a href="${esc(url)}" target="_blank" rel="noopener">Ouvir completa no YouTube ↗</a>`;
 }
 function agendar() {
   const st = Player.st; if (!st) return;
@@ -1606,23 +1648,26 @@ function relogio() {
   st.raf = requestAnimationFrame(relogio);
 }
 function pararPrevia() {
-  const st = Player.st; if (!st) return;
-  clearInterval(st.timer); cancelAnimationFrame(st.raf);
-  const ctx = Som.ctx();
-  try { st.bus.gain.setTargetAtTime(0, ctx.currentTime, .08); setTimeout(() => st.bus.disconnect(), 800); } catch (e) {}
-  Player.st = null;
+  if (Player.yt) { clearInterval(Player.yt.timer); Player.yt = null; }
+  const st = Player.st;
+  if (st) {
+    clearInterval(st.timer); cancelAnimationFrame(st.raf);
+    const ctx = Som.ctx();
+    try { st.bus.gain.setTargetAtTime(0, ctx.currentTime, .08); setTimeout(() => st.bus.disconnect(), 800); } catch (e) {}
+    Player.st = null;
+  }
   $('#mini').hidden = true;
   renderMusicas();
 }
 let obsLinha;
 function observarLinhaTocando() {
   if (obsLinha) obsLinha.disconnect();
-  if (!Player.st) return;
-  const li = $(`.musica[data-id="${CSS.escape(Player.st.id)}"]`);
+  const id = idTocando(); if (!id) return;
+  const li = $(`.musica[data-id="${CSS.escape(id)}"]`);
   if (!li) { $('#mini').hidden = false; return; }
   obsLinha = new IntersectionObserver(([e]) => {
     const mini = $('#mini');
-    const mostrar = !!Player.st && !e.isIntersecting;
+    const mostrar = !!idTocando() && !e.isIntersecting;
     if (mostrar && mini.hidden) { mini.hidden = false; gsap.fromTo(mini, { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: .35, ease: 'back.out(2)' }); }
     else if (!mostrar) mini.hidden = true;
   });
