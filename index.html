@@ -260,11 +260,6 @@ html.calma .vagalumes{display:none!important}
 .caderno{position:relative;background:var(--paper);border-radius:6px 6px 14px 14px;box-shadow:var(--sombra);padding:2.4rem 1rem 1rem 0}
 .caderno::before{content:"";position:absolute;left:0;right:0;top:12px;height:14px;background:radial-gradient(circle at 50% 50%,var(--wall) 5px,transparent 6px) 6px 0/28px 14px repeat-x}
 .caderno::after{content:"";position:absolute;top:0;bottom:0;left:clamp(30px,5vw,64px);width:2px;background:var(--margem);opacity:.7}
-.busca{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;padding:0 0 1rem clamp(46px,7vw,88px)}
-.busca input{flex:1 1 240px;min-height:48px;border-radius:10px;border:2px solid var(--line);background:var(--wall);color:var(--ink);font:inherit;padding:.4rem .8rem}
-.ritmos{display:flex;flex-wrap:wrap;gap:.4rem}
-.ritmos button{min-height:40px;padding:.2rem .8rem;border-radius:99px;border:1.5px solid var(--line);background:transparent;cursor:pointer;font-size:.95rem}
-.ritmos button[aria-pressed="true"]{background:var(--ink);color:var(--wall);border-color:var(--ink)}
 .lista-musicas{list-style:none;margin:0;padding:0}
 .musica{display:grid;grid-template-columns:1fr auto;gap:.6rem 1.5rem;align-items:center;padding:1.05rem 0 1.05rem clamp(46px,7vw,88px);border-top:1.5px solid var(--line)}
 .musica h3{font-size:clamp(1.3rem,2.4vw,1.65rem)}
@@ -752,11 +747,6 @@ dialog::backdrop{background:rgba(8,12,30,.6)}
         <p>Modas, toadas, pagodes e cururus. Ouça os 30 segundos iniciais da gravação original ou abra a cifra para tocar junto.</p>
       </div>
       <div class="caderno">
-        <div class="busca">
-          <label class="sr" for="buscaMusica">Procurar música</label>
-          <input id="buscaMusica" type="search" placeholder="Procurar por nome ou compositor" autocomplete="off">
-          <div class="ritmos" id="filtroRitmos" role="group" aria-label="Filtrar por ritmo"></div>
-        </div>
         <ul class="lista-musicas" id="listaMusicas"></ul>
       </div>
     </div>
@@ -1470,12 +1460,8 @@ function ligarPolaroids() {
   });
 }
 
-let filtroRitmo = '', filtroTexto = '';
 function renderMusicas() {
-  const ritmosUsados = [...new Set(D.musicas.map(m => m.ritmo).filter(Boolean))];
-  $('#filtroRitmos').innerHTML = ['', ...ritmosUsados].map(r => `<button data-ritmo="${esc(r)}" aria-pressed="${r === filtroRitmo}">${r ? esc(r) : 'Todos'}</button>`).join('');
-  const t = filtroTexto.toLowerCase();
-  const lista = D.musicas.filter(m => (!filtroRitmo || m.ritmo === filtroRitmo) && (!t || (m.titulo + ' ' + m.compositor).toLowerCase().includes(t)));
+  const lista = D.musicas;
   $('#listaMusicas').innerHTML = lista.length ? lista.map(m => `
     <li class="musica" data-id="${esc(m.id)}">
       <div><h3>${esc(m.titulo)}</h3>
@@ -1485,7 +1471,7 @@ function renderMusicas() {
         ${m.youtube ? `<a class="btn pequeno claro" href="${esc(m.youtube)}" target="_blank" rel="noopener" onclick="pararPrevia()" title="Abre a gravação completa no YouTube, em nova aba">Ouvir completa no YouTube ↗</a>` : ''}
         <button class="btn pequeno claro" data-cifra="${esc(m.id)}">Ver cifra</button>
       </div>
-    </li>`).join('') : `<li class="vazio">Nenhuma música encontrada. Tente outro nome ou escolha “Todos”.</li>`;
+    </li>`).join('') : `<li class="vazio">Nenhuma música cadastrada.</li>`;
   observarLinhaTocando();
 }
 
@@ -2134,14 +2120,12 @@ $('#dlgAdmin').addEventListener('submit', e => {
    Eventos gerais
    ========================================================= */
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-ouvir],[data-cifra],[data-ics],[data-ritmo],[data-ig]'); if (!b) return;
+  const b = e.target.closest('[data-ouvir],[data-cifra],[data-ics],[data-ig]'); if (!b) return;
   if (b.dataset.ouvir) tocarPrevia(b.dataset.ouvir);
   else if (b.dataset.cifra) abrirCifra(b.dataset.cifra);
   else if (b.dataset.ig !== undefined) abrirIg(+b.dataset.ig);
   else if (b.dataset.ics) { const ev = D.agenda.find(a => a.id === b.dataset.ics); if (ev) gerarICS(ev); }
-  else if (b.dataset.ritmo !== undefined) { filtroRitmo = b.dataset.ritmo; renderMusicas(); }
 });
-$('#buscaMusica').addEventListener('input', e => { filtroTexto = e.target.value; renderMusicas(); });
 $('#miniParar').addEventListener('click', pararPrevia);
 $('#tomMenos').addEventListener('click', () => { Cifra.k--; desenharCifra(); });
 $('#tomMais').addEventListener('click', () => { Cifra.k++; desenharCifra(); });
