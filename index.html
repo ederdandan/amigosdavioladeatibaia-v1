@@ -913,30 +913,6 @@ const LOGO_REAL = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1
 /* =========================================================
    Dados padrão (edite pela Área Logada)
    ========================================================= */
-const CIFRA_EXEMPLO = `# Introdução (ponteio)
-[E] [B7] [E] [A] [E] [B7] [E]
-
-# Primeira parte
-[E]Quando o sol vem clareando
-lá no alto da [B7]Pedra Grande,
-o violeiro sai do rancho
-com a viola a[E]companhando.
-[E7]Passa o rio, passa a [A]ponte,
-cumprimenta o [E]compadre,
-e a moda vai des[B7]cendo a serra
-até cair a [E]tarde.
-
-# Refrão
-[A]Ai, Atibaia, [E]terra boa
-de mo[B7]rango e de lu[E]ar,
-[A]quem chegou só pra uma [E]prosa
-[B7]acabou ficando a can[E]tar.
-
-# Segunda parte
-[E]De noite a fogueira acesa,
-o café [B7]quente no bule,
-cada amigo traz um verso
-e a viola [E]reúne.`;
 
 const cifraBase = (tom, v) => `# Introdução
 [${tom}] [${v}7] [${tom}]
@@ -1036,7 +1012,6 @@ const DEFAULTS = {
     { id:'i6', nome:'Nome do integrante', funcao:'Viola e voz', instagram:'', foto:'' }
   ],
   musicas: [
-    { id:'m1', titulo:'Moda da Pedra Grande', compositor:'Letra de exemplo do site', ritmo:'Toada', tom:'E', youtube:'', cifra: CIFRA_EXEMPLO },
     { id:'m2', titulo:'Tristeza do Jeca', compositor:'Angelino de Oliveira', ritmo:'Toada', tom:'E', youtube:'https://www.youtube.com/watch?v=AR4X44wXL_U', cifra: cifraBase('E','B') },
     { id:'m3', titulo:'Luar do Sertão', compositor:'Catulo da Paixão Cearense e João Pernambuco', ritmo:'Toada', tom:'D', youtube:'https://www.youtube.com/watch?v=JzPFyCJgk5s', cifra: cifraBase('D','A') },
     { id:'m4', titulo:'Cuitelinho', compositor:'Folclore, adaptação de Paulo Vanzolini e Antônio Xandó', ritmo:'Guarânia', tom:'A', youtube:'https://www.youtube.com/watch?v=sANzim7D_oI', cifra: cifraBase('A','E') },
@@ -1083,6 +1058,9 @@ function normalizar(d) {
   ['integrantes','musicas','agenda','videos','instagram','parceiros'].forEach(k => {
     if (Array.isArray(d[k])) n[k] = d[k].map(x => Object.assign({ id: uid() }, x));
   });
+  // Moda da Pedra Grande removida do repertório em 09/12/2026: some
+  // também para quem já tinha os dados salvos no navegador.
+  n.musicas = n.musicas.filter(x => x.id !== 'm1' && x.titulo !== 'Moda da Pedra Grande');
   // Links do YouTube publicados depois: quem já tinha os dados salvos
   // no navegador, sem o link, passa a receber o link padrão da música.
   n.musicas.forEach(x => { if (!x.youtube) { const pad = DEFAULTS.musicas.find(y => y.id === x.id); if (pad && pad.youtube) x.youtube = pad.youtube; } });
