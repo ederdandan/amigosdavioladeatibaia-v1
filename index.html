@@ -326,7 +326,7 @@ button.post{font:inherit;text-align:left;cursor:pointer;border:0;padding:0}
 
 /* ---------- parceiros ---------- */
 .placas{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:1rem}
-.placa{display:flex;align-items:center;gap:.9rem;min-height:96px;padding:1rem;border-radius:8px;text-decoration:none;color:inherit;background:var(--card);border:2px solid var(--line)}
+.placa{display:flex;align-items:center;gap:.9rem;min-height:96px;padding:1rem;border-radius:8px;text-decoration:none;color:inherit;background:var(--card);border:2px solid var(--line);transform-origin:50% 0}
 .placa .logo{flex:none;width:62px;height:62px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--band);color:#fff;font-family:var(--f-display);font-size:1.5rem}
 .placa .logo img{width:100%;height:100%;object-fit:cover}
 .placa strong{display:block;font-family:var(--f-display);font-weight:400;font-size:1.15rem;line-height:1.2}
@@ -1505,6 +1505,20 @@ function balancar(card, dir) {
   const base = parseFloat(getComputedStyle(card).getPropertyValue('--r')) || 0;
   card.animate([{ rotate: base + 'deg' }, { rotate: (base + dir * 6) + 'deg', offset: .3 }, { rotate: base + 'deg' }], { duration: 900, easing: 'ease-out' });
 }
+// Balanço das placas de parceiros e tremida dos bilhetes (09/12/2026)
+function balancarPlaca(pl, dir) {
+  if (prefs.calma) return;
+  pl.animate([{ rotate: '0deg' }, { rotate: (dir * 4) + 'deg', offset: .3 }, { rotate: '0deg' }], { duration: 900, easing: 'ease-out' });
+}
+function tremerBilhete(b) {
+  if (prefs.calma) return;
+  b.animate([
+    { transform: 'translateY(0) rotate(0deg)' },
+    { transform: 'translateY(-5px) rotate(1.2deg)', offset: .3 },
+    { transform: 'translateY(-2px) rotate(-1.2deg)', offset: .6 },
+    { transform: 'translateY(0) rotate(0deg)' }
+  ], { duration: 550, easing: 'ease-out' });
+}
 function ligarPolaroids() {
   $$('.polaroid').forEach(card => {
     card.addEventListener('pointerenter', e => {
@@ -1575,6 +1589,7 @@ function renderAgenda() {
         ${lugar && !/a confirmar/i.test(a.local || '') ? `<a class="btn pequeno claro" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(lugar)}" target="_blank" rel="noopener">Como chegar</a>` : ''}</div>
       </div></article>`;
   }).join('');
+  $$('#bilhetes .bilhete').forEach(b => b.addEventListener('click', () => tremerBilhete(b)));
 }
 function baixar(conteudo, nome, tipo) {
   const url = URL.createObjectURL(new Blob([conteudo], { type: tipo }));
@@ -1651,6 +1666,10 @@ function renderParceiros() {
       <span><strong>${esc(p.nome)}</strong>${p.descricao ? `<span>${esc(p.descricao)}</span>` : ''}</span></${tag}>`;
   }).join('');
   $('#placas').innerHTML = lista + `<a class="placa convite" href="${linkZap('falar')}" target="_blank" rel="noopener"><span class="logo" style="background:var(--zap)">+</span><span><strong>Quer apoiar o grupo?</strong><span>Fale com a gente pelo WhatsApp.</span></span></a>`;
+  $$('#placas .placa').forEach(pl => pl.addEventListener('click', e => {
+    const r = pl.getBoundingClientRect();
+    balancarPlaca(pl, (e.clientX - r.left) / r.width < .5 ? -1 : 1);
+  }));
 }
 function renderTudo() {
   aplicarLinks(); renderIntegrantes(); renderMusicas(); renderAgenda(); renderVideos(); renderInstagram(); renderParceiros();
