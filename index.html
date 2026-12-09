@@ -41,6 +41,11 @@
   --h-far:#9D88A6; --rock:#A48F94; --rock-d:#857078; --h-mid:#6B7F55; --h-near:#435F38; --tree:#334A2B;
   --sun1:#FFEAB0; --sun2:#F2873A;
 }
+[data-theme="por-do-sol"]{
+  --sky1:#3D2A5E; --sky2:#C96A3B; --sky3:#F2A65A;
+  --h-far:#7A4A6B; --rock:#8A5A5E; --rock-d:#6E4550; --h-mid:#5E4632; --h-near:#3E2F22; --tree:#2E2118;
+  --sun1:#FFD27A; --sun2:#E85D26;
+}
 [data-theme="noite"]{
   --sky1:#060B22; --sky2:#14224F; --sky3:#2A3B78;
   --h-far:#25326A; --rock:#3A4682; --rock-d:#2C3768; --h-mid:#17224B; --h-near:#0E1634; --tree:#0A112C;
@@ -492,6 +497,7 @@ dialog::backdrop{background:rgba(8,12,30,.6)}
       <button class="btn pequeno claro" data-tema="auto">Pela hora</button>
       <button class="btn pequeno claro" data-tema="manha">Amanhecer</button>
       <button class="btn pequeno claro" data-tema="tarde">Tarde</button>
+      <button class="btn pequeno claro" data-tema="por-do-sol">Pôr-do-sol</button>
       <button class="btn pequeno claro" data-tema="noite">Luar</button>
     </div>
   </div>
@@ -1070,7 +1076,7 @@ const DEFAULTS = {
   ]
 };
 
-const KEY = 'adva:dados:v1', PKEY = 'adva:prefs:v1';
+const KEY = 'adva:dados:v1', PKEY = 'adva:prefs:v2'; // v2: volta todo mundo para o tema automático por hora
 let D = clone(DEFAULTS);
 let fonteDados = 'padrao';
 
@@ -1110,9 +1116,11 @@ const guardaPrefs = () => { try { localStorage.setItem(PKEY, JSON.stringify(pref
 const PERIODOS = {
   manha: { txt: 'Amanhecer na serra', ico: '#i-amanhecer', cor: '#E58F62' },
   tarde: { txt: 'Tarde no rancho', ico: '#i-sol', cor: '#2F6DB8' },
+  'por-do-sol': { txt: 'Pôr-do-sol na serra', ico: '#i-sol', cor: '#C96A3B' },
   noite: { txt: 'Noite de luar', ico: '#i-lua', cor: '#060B22' }
 };
-const periodoDaHora = h => (h >= 5 && h < 12) ? 'manha' : (h >= 12 && h < 18) ? 'tarde' : 'noite';
+// Automático por hora do dia: 5–9h amanhecer, 9–17h tarde, 17–19h pôr-do-sol, resto noite.
+const periodoDaHora = h => (h >= 5 && h < 9) ? 'manha' : (h >= 9 && h < 17) ? 'tarde' : (h >= 17 && h < 19) ? 'por-do-sol' : 'noite';
 function aplicarTema() {
   const t = prefs.tema === 'auto' ? periodoDaHora(new Date().getHours()) : prefs.tema;
   if (html.dataset.theme !== t) html.dataset.theme = t;
@@ -2127,6 +2135,7 @@ aplicarTema(); aplicarFonte();
 montarRoca(); montarTampo(); ligarRoca();
 aplicarCalma();
 setInterval(() => { if (prefs.tema === 'auto') aplicarTema(); }, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && prefs.tema === 'auto') aplicarTema(); });
 carregarDados().then(() => { renderTudo(); parallaxEIntro(); });
 })();
 </script>
