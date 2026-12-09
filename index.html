@@ -204,7 +204,7 @@ html.calma .vagalumes{display:none!important}
 .chegada .acoes{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:flex-end}
 .chegada .btn.claro{color:#FBF1E2;border-color:rgba(251,241,226,.6)}
 .chegada .dica{grid-column:1/-1;margin:0;font-size:.98rem;color:#F0D9B8}
-@media (max-width:820px){.chegada .miolo{grid-template-columns:1fr}.chegada .acoes{justify-content:flex-start}}
+@media (max-width:820px){.chegada .miolo{grid-template-columns:1fr}.chegada .acoes{display:grid;grid-template-columns:1fr 1fr;justify-content:stretch}.chegada .acoes .btn{font-size:.95rem;padding:.55em .8em;white-space:normal;text-align:center;line-height:1.3}}
 
 /* ---------- paredes (seções) ---------- */
 .miolo{max-width:1140px;margin:0 auto}
@@ -268,7 +268,7 @@ html.calma .vagalumes{display:none!important}
 .musica .acoes{display:flex;flex-wrap:wrap;gap:.45rem;justify-content:flex-end}
 .btn-ouvir.tocando{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .vazio{padding:1.5rem 0 1.5rem clamp(46px,7vw,88px);color:var(--ink-2)}
-@media (max-width:760px){.musica{grid-template-columns:1fr}.musica .acoes{justify-content:flex-start}}
+@media (max-width:760px){.musica{grid-template-columns:1fr;padding-left:20px}.musica .acoes{justify-content:flex-start;gap:.4rem}.musica .acoes .btn{min-height:40px;font-size:.88rem;padding:.35em .5em}.caderno::after{left:8px}}
 
 /* ---------- agenda (bilhetes) ---------- */
 .bilhetes{display:grid;gap:1.1rem}
@@ -375,6 +375,8 @@ button.post{font:inherit;text-align:left;cursor:pointer;border:0;padding:0}
 dialog{border:0;padding:0;color:var(--ink);background:var(--wall);border-radius:16px;box-shadow:0 30px 80px -20px rgba(0,0,0,.7);max-width:min(980px,calc(100vw - 20px));width:100%;max-height:calc(100svh - 20px)}
 dialog::backdrop{background:rgba(8,12,30,.6)}
 .dlg-topo{display:flex;align-items:start;justify-content:space-between;gap:1rem;padding:1.1rem 1.25rem .8rem;border-bottom:2px solid var(--line)}
+.dlg-acoes{display:flex;gap:.5rem;align-items:flex-start;flex:none}
+#dlgCifra.sem-ferramentas .ferramentas{display:none}
 .dlg-topo h2{font-size:clamp(1.5rem,3.4vw,2.1rem)}
 .dlg-topo p{margin:.25rem 0 0;color:var(--ink-2);font-size:.98rem}
 .x{flex:none;width:48px;height:48px;border-radius:12px;border:2px solid var(--line);background:transparent;font-size:1.4rem;cursor:pointer;color:var(--ink)}
@@ -850,7 +852,7 @@ dialog::backdrop{background:rgba(8,12,30,.6)}
 <dialog id="dlgCifra" aria-labelledby="cifraTitulo">
   <div class="dlg-topo">
     <div><h2 id="cifraTitulo"></h2><p id="cifraMeta"></p></div>
-    <button class="x" data-fechar aria-label="Fechar cifra">✕</button>
+    <div class="dlg-acoes"><button class="btn pequeno claro" id="btnFerramentas" aria-pressed="true">Esconder botões</button><button class="x" data-fechar aria-label="Fechar cifra">✕</button></div>
   </div>
   <div class="ferramentas">
     <div class="grupo"><span>Tom</span><button class="btn pequeno claro" id="tomMenos" aria-label="Baixar meio tom">− ½ tom</button><output class="tom-atual" id="tomAtual" aria-live="polite"></output><button class="btn pequeno claro" id="tomMais" aria-label="Subir meio tom">+ ½ tom</button></div>
@@ -1141,7 +1143,7 @@ function salvar() {
    Preferências: atmosfera, fonte, leitura calma
    ========================================================= */
 const reduz = matchMedia('(prefers-reduced-motion: reduce)').matches;
-let prefs = { tema: 'auto', fonte: 100, calma: reduz };
+let prefs = { tema: 'auto', fonte: 100, calma: reduz, ferramentas: true };
 try { Object.assign(prefs, JSON.parse(localStorage.getItem(PKEY) || '{}')); } catch (e) {}
 const guardaPrefs = () => { try { localStorage.setItem(PKEY, JSON.stringify(prefs)); } catch (e) {} };
 
@@ -1515,7 +1517,7 @@ function renderMusicas() {
         <p class="meta">${m.compositor ? `<span>${esc(m.compositor)}</span>` : ''}${m.ritmo ? `<span><span class="rotulo">Ritmo:</span> ${esc(m.ritmo)}</span>` : ''}${m.tom ? `<span><span class="rotulo">Tom:</span> ${esc(m.tom)}</span>` : ''}</p></div>
       <div class="acoes">
         <button class="btn pequeno btn-ouvir${idTocando() === m.id ? ' tocando' : ''}" data-ouvir="${esc(m.id)}" title="${m.youtube ? 'Ouvir os 30 s iniciais da gravação original' : 'Prévia de 30s gerada na viola — esta música não tem gravação original no YouTube'}">▶ Ouvir 30s</button>
-        ${m.youtube ? `<a class="btn pequeno claro" href="${esc(m.youtube)}" target="_blank" rel="noopener" onclick="pararPrevia()" title="Abre a gravação completa no YouTube, em nova aba">Ouvir completa no YouTube ↗</a>` : ''}
+        ${m.youtube ? `<a class="btn pequeno claro" href="${esc(m.youtube)}" target="_blank" rel="noopener" onclick="pararPrevia()" title="Abre a gravação completa no YouTube, em nova aba">YouTube ↗</a>` : ''}
         <button class="btn pequeno claro" data-cifra="${esc(m.id)}">Ver cifra</button>
       </div>
     </li>`).join('') : `<li class="vazio">Nenhuma música cadastrada.</li>`;
@@ -1743,10 +1745,17 @@ function observarLinhaTocando() {
    ========================================================= */
 const Cifra = { m: null, k: 0, z: 1, vel: 0, raf: 0, ult: 0 };
 const VELS = [0, 16, 32, 58];
+function aplicarFerramentas() {
+  const vis = prefs.ferramentas !== false;
+  $('#dlgCifra').classList.toggle('sem-ferramentas', !vis);
+  const b = $('#btnFerramentas');
+  b.setAttribute('aria-pressed', String(vis));
+  b.textContent = vis ? 'Esconder botões' : 'Mostrar botões';
+}
 function abrirCifra(id) {
   const m = D.musicas.find(x => x.id === id); if (!m) return;
   Object.assign(Cifra, { m, k: 0, vel: 0 });
-  desenharCifra(); marcarVel();
+  desenharCifra(); marcarVel(); aplicarFerramentas();
   abrirDialogo($('#dlgCifra'));
   $('#cifraRolagem').scrollTop = 0;
 }
@@ -2177,6 +2186,7 @@ document.addEventListener('click', e => {
   else if (b.dataset.ics) { const ev = D.agenda.find(a => a.id === b.dataset.ics); if (ev) gerarICS(ev); }
 });
 $('#miniParar').addEventListener('click', pararPrevia);
+$('#btnFerramentas').addEventListener('click', () => { prefs.ferramentas = !prefs.ferramentas; guardaPrefs(); aplicarFerramentas(); });
 $('#tomMenos').addEventListener('click', () => { Cifra.k--; desenharCifra(); });
 $('#tomMais').addEventListener('click', () => { Cifra.k++; desenharCifra(); });
 $('#zoomMenos').addEventListener('click', () => { Cifra.z = Math.max(.8, +(Cifra.z - .15).toFixed(2)); desenharCifra(); });
