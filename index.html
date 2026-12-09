@@ -330,6 +330,16 @@ button.post{font:inherit;text-align:left;cursor:pointer;border:0;padding:0}
 .placa .logo{flex:none;width:62px;height:62px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--band);color:#fff;font-family:var(--f-display);font-size:1.5rem}
 .placa .logo img{width:100%;height:100%;object-fit:cover}
 .placa strong{display:block;font-family:var(--f-display);font-weight:400;font-size:1.15rem;line-height:1.2}
+/* ---------- loja ---------- */
+.produtos{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:1rem}
+.produto{background:var(--card);border-radius:10px;overflow:hidden;box-shadow:var(--sombra);display:flex;flex-direction:column}
+.produto .foto{aspect-ratio:1;overflow:hidden;background:#EFE9DC}
+.produto .foto img{width:100%;height:100%;object-fit:cover;display:block}
+.produto .corpo{padding:1rem 1.1rem 1.1rem;display:grid;gap:.35rem;flex:1;align-content:start}
+.produto h3{font-size:1.25rem}
+.produto .preco{font-weight:700;color:var(--ink-2)}
+.produto .corpo .btn{margin-top:.4rem;justify-self:start}
+.dica-loja{font-size:.95rem;color:var(--ink-2);margin-top:1rem}
 .placa span{font-size:.93rem;color:var(--ink-2)}
 .placa.convite{border-style:dashed;background:transparent}
 
@@ -496,6 +506,7 @@ dialog::backdrop{background:rgba(8,12,30,.6)}
       <li><a href="#videos">TV do rancho</a></li>
       <li><a href="#instagram">Mural do Instagram</a></li>
       <li><a href="#parceiros">Parceiros</a></li>
+      <li><a href="#loja">Loja</a></li>
       <li><a href="#contato">Contato e contratação</a></li>
     </ul>
   </div>
@@ -794,6 +805,15 @@ dialog::backdrop{background:rgba(8,12,30,.6)}
     <div class="miolo">
       <div class="cabeca"><h2 id="tPar">Parceiros</h2><p>Quem apoia a cultura caipira em Atibaia e região.</p></div>
       <div class="placas" id="placas"></div>
+    </div>
+  </section>
+
+  <!-- ================= LOJA ================= -->
+  <section class="parede" id="loja" aria-labelledby="tLoja">
+    <div class="miolo">
+      <div class="cabeca"><h2 id="tLoja">Loja do grupo</h2><p>Camisetas e xícaras com o logo do Amigos da Viola. Peça pelo WhatsApp.</p></div>
+      <div class="produtos" id="produtos"></div>
+      <p class="dica-loja">Preços sob consulta — chame no WhatsApp informando o modelo e o tamanho.</p>
     </div>
   </section>
 
@@ -1100,6 +1120,12 @@ const DEFAULTS = {
   ],
   parceiros: [
     { id:'c1', nome:'Espaço Cultural Casa do Samba', logo:'', url:'', descricao:'Casa de muitas apresentações do grupo' }
+  ],
+  loja: [
+    { id:'l1', nome:'Camiseta branca', imagem:'assets/loja/camiseta-branca.jpg', preco:'', descricao:'Camiseta branca com o logo do grupo estampado no peito.' },
+    { id:'l2', nome:'Camiseta preta', imagem:'assets/loja/camiseta-preta.jpg', preco:'', descricao:'Camiseta preta com o logo do grupo estampado no peito.' },
+    { id:'l3', nome:'Camiseta creme', imagem:'assets/loja/camiseta-creme.jpg', preco:'', descricao:'Camiseta bege creme com o logo do grupo estampado no peito.' },
+    { id:'l4', nome:'Xícara branca', imagem:'assets/loja/xicara-branca.jpg', preco:'', descricao:'Xícara branca de cerâmica com o logo do grupo.' }
   ]
 };
 
@@ -1671,8 +1697,23 @@ function renderParceiros() {
     balancarPlaca(pl, (e.clientX - r.left) / r.width < .5 ? -1 : 1);
   }));
 }
+function linkZapProduto(p) {
+  const zap = (D.geral.whatsapp || '').replace(/\D/g, '');
+  return `https://wa.me/${zap}?text=${encodeURIComponent('Olá! Quero pedir na Loja do Amigos da Viola: ' + p.nome + '.')}`;
+}
+function renderLoja() {
+  const lista = D.loja || [];
+  $('#produtos').innerHTML = lista.length ? lista.map(p => `
+    <article class="produto">
+      <div class="foto">${p.imagem ? `<img src="${esc(p.imagem)}" alt="${esc(p.nome)}" loading="lazy">` : ''}</div>
+      <div class="corpo"><h3>${esc(p.nome)}</h3>
+      ${p.descricao ? `<p>${esc(p.descricao)}</p>` : ''}
+      <p class="preco">${p.preco ? esc(p.preco) : 'Preço sob consulta'}</p>
+      <a class="btn pequeno zap" href="${linkZapProduto(p)}" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-zap"/></svg>Pedir pelo WhatsApp</a></div>
+    </article>`).join('') : '<p>Nenhum produto cadastrado ainda.</p>';
+}
 function renderTudo() {
-  aplicarLinks(); renderIntegrantes(); renderMusicas(); renderAgenda(); renderVideos(); renderInstagram(); renderParceiros();
+  aplicarLinks(); renderIntegrantes(); renderMusicas(); renderAgenda(); renderVideos(); renderInstagram(); renderParceiros(); renderLoja();
 }
 
 /* =========================================================
@@ -2112,7 +2153,8 @@ const SCHEMA = {
   agenda: { rotulo: 'Agenda', nome: i => `${fmtData(i.data)} — ${i.evento}`, campos: [['data','Data','date',1],['hora','Horário','time'],['evento','Nome do evento','text',1],['local','Local','text'],['cidade','Cidade','text'],['obs','Observações','textarea']] },
   videos: { rotulo: 'Vídeos', nome: i => i.titulo, campos: [['titulo','Título','text',1],['url','Link do vídeo no YouTube','url'],['duracao','Duração (ex.: 4:32)','text']] },
   instagram: { rotulo: 'Instagram', nome: i => (i.legenda || '').slice(0, 60), campos: [['imagem','Imagem da postagem','img'],['legenda','Legenda','textarea'],['data','Data','date'],['url','Link da postagem','url']] },
-  parceiros: { rotulo: 'Parceiros', nome: i => i.nome, campos: [['nome','Nome','text',1],['logo','Logotipo','img'],['url','Site ou Instagram','url'],['descricao','Descrição curta','text']] }
+  parceiros: { rotulo: 'Parceiros', nome: i => i.nome, campos: [['nome','Nome','text',1],['logo','Logotipo','img'],['url','Site ou Instagram','url'],['descricao','Descrição curta','text']] },
+  loja: { rotulo: 'Loja', nome: i => i.nome, campos: [['nome','Nome do produto','text',1],['imagem','Foto do produto','img'],['preco','Preço (ex.: R$ 79,90 — vazio mostra "sob consulta")','text'],['descricao','Descrição curta','text']] }
 };
 const ABAS = [...Object.keys(SCHEMA), 'geral', 'backup'];
 const ROT_ABA = { geral: 'Contatos', backup: 'Backup e publicação' };
