@@ -576,7 +576,7 @@ dialog::backdrop{background:rgba(8,12,30,.6)}
     </button>
 
     <!-- Viola caipira de 10 cordas -->
-    <button class="obj" id="viola" aria-label="Viola caipira de dez cordas: tocar um ponteio">
+    <button class="obj" id="viola" aria-label="Viola caipira de dez cordas: toque para rasquear">
       <span class="gira">
       <svg viewBox="0 0 200 640" aria-hidden="true">
         <defs>
@@ -1928,22 +1928,24 @@ function postes() {
 function vibrar(alvos, forca = 2.4) {
   gsap.fromTo(alvos, { x: () => rnd(-forca, forca) }, { x: 0, duration: 1.2, ease: 'elastic.out(1.2,0.06)', overwrite: true });
 }
-function ponteioViola() {
-  const p = tocarPonteioDaVez();
+// A viola do topo só faz o rasqueado (09/12/2026): tocar nela não dispara
+// mais o ponteio — o ponteio fica só no botão ▶ da Boca da viola.
+function rasqueadoViola() {
+  Som.rasgo([0, 0, 0, 0, 0], 0, 'baixo', .6);
   gsap.killDelayedCallsTo(vibrar); gsap.killTweensOf('#viola'); gsap.killTweensOf('#viola .fita');
-  $$('#viola .dupla').forEach((d, i) => gsap.delayedCall(i * p.passo, () => vibrar($$('.corda-v', d))));
+  $$('#viola .corda-v').forEach((c, k) => gsap.delayedCall(k * .009, () => vibrar(c, 3)));
   if (REAL) gsap.fromTo('#viola .fita', { rotation: -14 }, { rotation: 0, duration: 2, ease: 'elastic.out(1,.25)', stagger: .05, transformOrigin: '50% 0' });
   gsap.fromTo('#viola', { rotation: -2 }, { rotation: 0, duration: 1, ease: 'elastic.out(1,.3)', transformOrigin: '50% 100%' });
+  prosa('<b>Rasqueado em Mi</b><br>As cinco duplas soltas, de uma vez só.<small>Os ponteios ficam no botão ▶ da Boca da viola.</small>');
 }
 function ligarRoca() {
   const viola = $('#viola');
   $$('#viola .dupla').forEach(d => {
     const i = +d.dataset.par, cordas = $$('.corda-v', d);
     d.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && e.buttons === 0) { Som.dupla(i, 0, 0, .5); vibrar(cordas); } });
-    d.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') { e.stopPropagation(); Som.dupla(i, 0, 0, .75); vibrar(cordas, 3.2); } });
   });
-  viola.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || !e.target.closest('.dupla')) ponteioViola(); });
-  viola.addEventListener('click', e => { if (e.detail === 0) ponteioViola(); });
+  viola.addEventListener('pointerdown', () => rasqueadoViola());
+  viola.addEventListener('click', e => { if (e.detail === 0) rasqueadoViola(); });
 
   const emb = $('#emblemaHero');
   emb.addEventListener('click', () => {
