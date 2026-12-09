@@ -811,9 +811,9 @@ dialog::backdrop{background:rgba(8,12,30,.6)}
   <!-- ================= LOJA ================= -->
   <section class="parede" id="loja" aria-labelledby="tLoja">
     <div class="miolo">
-      <div class="cabeca"><h2 id="tLoja">Loja do grupo</h2><p>Camisetas e xícaras com o logo do Amigos da Viola. Peça pelo WhatsApp.</p></div>
+      <div class="cabeca"><h2 id="tLoja">Loja do grupo</h2><p>Camisetas e xícaras com o logo do grupo. Em breve — ainda não estamos vendendo.</p></div>
       <div class="produtos" id="produtos"></div>
-      <p class="dica-loja">Preços sob consulta — chame no WhatsApp informando o modelo e o tamanho.</p>
+      <p class="dica-loja">A loja ainda está em preparação, sem vendas por enquanto. Toque em “Tenho interesse” e avisaremos você no WhatsApp quando os produtos estiverem à venda.</p>
     </div>
   </section>
 
@@ -1699,7 +1699,7 @@ function renderParceiros() {
 }
 function linkZapProduto(p) {
   const zap = (D.geral.whatsapp || '').replace(/\D/g, '');
-  return `https://wa.me/${zap}?text=${encodeURIComponent('Olá! Quero pedir na Loja do Amigos da Viola: ' + p.nome + '.')}`;
+  return `https://wa.me/${zap}?text=${encodeURIComponent('Olá! Tenho interesse na Loja do Amigos da Viola: ' + p.nome + '. Me avisem quando estiver à venda.')}`;
 }
 function renderLoja() {
   const lista = D.loja || [];
@@ -1708,8 +1708,8 @@ function renderLoja() {
       <div class="foto">${p.imagem ? `<img src="${esc(p.imagem)}" alt="${esc(p.nome)}" loading="lazy">` : ''}</div>
       <div class="corpo"><h3>${esc(p.nome)}</h3>
       ${p.descricao ? `<p>${esc(p.descricao)}</p>` : ''}
-      <p class="preco">${p.preco ? esc(p.preco) : 'Preço sob consulta'}</p>
-      <a class="btn pequeno zap" href="${linkZapProduto(p)}" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-zap"/></svg>Pedir pelo WhatsApp</a></div>
+      <p class="preco">${p.preco ? esc(p.preco) : 'Em breve'}</p>
+      <a class="btn pequeno zap" href="${linkZapProduto(p)}" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-zap"/></svg>Tenho interesse</a></div>
     </article>`).join('') : '<p>Nenhum produto cadastrado ainda.</p>';
 }
 function renderTudo() {
@@ -2154,7 +2154,7 @@ const SCHEMA = {
   videos: { rotulo: 'Vídeos', nome: i => i.titulo, campos: [['titulo','Título','text',1],['url','Link do vídeo no YouTube','url'],['duracao','Duração (ex.: 4:32)','text']] },
   instagram: { rotulo: 'Instagram', nome: i => (i.legenda || '').slice(0, 60), campos: [['imagem','Imagem da postagem','img'],['legenda','Legenda','textarea'],['data','Data','date'],['url','Link da postagem','url']] },
   parceiros: { rotulo: 'Parceiros', nome: i => i.nome, campos: [['nome','Nome','text',1],['logo','Logotipo','img'],['url','Site ou Instagram','url'],['descricao','Descrição curta','text']] },
-  loja: { rotulo: 'Loja', nome: i => i.nome, campos: [['nome','Nome do produto','text',1],['imagem','Foto do produto','img'],['preco','Preço (ex.: R$ 79,90 — vazio mostra "sob consulta")','text'],['descricao','Descrição curta','text']] }
+  loja: { rotulo: 'Loja', nome: i => i.nome, campos: [['nome','Nome do produto','text',1],['imagem','Foto do produto','img'],['preco','Preço (ex.: R$ 79,90 — vazio mostra "Em breve")','text'],['descricao','Descrição curta','text']] }
 };
 const ABAS = [...Object.keys(SCHEMA), 'geral', 'backup'];
 const ROT_ABA = { geral: 'Contatos', backup: 'Backup e publicação' };
