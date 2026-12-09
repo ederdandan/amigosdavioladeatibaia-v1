@@ -1944,7 +1944,12 @@ function ligarRoca() {
     const i = +d.dataset.par, cordas = $$('.corda-v', d);
     d.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && e.buttons === 0) { Som.dupla(i, 0, 0, .5); vibrar(cordas); } });
   });
-  viola.addEventListener('pointerdown', () => rasqueadoViola());
+  const svgViola = viola.querySelector('svg');
+  viola.addEventListener('pointerdown', e => {
+    const t = e.target;
+    if (t === viola || t === svgViola || t.classList.contains('gira')) return; // tocou no vazio ao redor do desenho
+    rasqueadoViola();
+  });
   viola.addEventListener('click', e => { if (e.detail === 0) rasqueadoViola(); });
 
   const emb = $('#emblemaHero');
