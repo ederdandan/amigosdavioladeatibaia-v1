@@ -305,12 +305,24 @@ html.calma .vagalumes{display:none!important}
 /* ---------- mural do Instagram ---------- */
 .mural{display:grid;grid-template-columns:repeat(5,1fr);gap:.8rem}
 .post{display:flex;flex-direction:column;text-decoration:none;color:inherit;background:var(--card);border-radius:10px;overflow:hidden;box-shadow:var(--sombra)}
-.post .img{aspect-ratio:1;position:relative;overflow:hidden;background:#ccc}
+.post .img{display:block;aspect-ratio:1;position:relative;overflow:hidden;background:#ccc}
+button.post{font:inherit;text-align:left;cursor:pointer;border:0;padding:0}
+.post .selo{position:absolute;left:8px;bottom:8px;z-index:1;background:rgba(0,0,0,.78);color:#fff;font-size:.8rem;font-weight:700;padding:.1rem .45rem;border-radius:5px}
 .post .img img,.post .img svg{width:100%;height:100%;object-fit:cover;display:block}
 .post .img svg.ig{position:absolute;top:8px;right:8px;width:26px;height:26px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.4))}
 .post .txt{padding:.6rem .7rem .75rem;font-size:.93rem;line-height:1.4;display:grid;gap:.25rem}
-.post .txt p{margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.post .txt .leg{display:block;margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .post time{font-size:.82rem;color:var(--ink-2)}
+/* ---------- modal do Instagram ---------- */
+#dlgIg{max-width:min(680px,calc(100vw - 24px));padding:0}
+#dlgIg[open]{display:flex;flex-direction:column}
+#dlgIg .ig-foto{position:relative;background:#000}
+#dlgIg .ig-foto img{width:100%;max-height:62svh;object-fit:contain;display:block}
+#dlgIg .ig-seta{position:absolute;top:50%;translate:0 -50%;width:42px;height:42px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:1.5rem;line-height:1;cursor:pointer}
+#dlgIg .ig-ant{left:10px}
+#dlgIg .ig-prox{right:10px}
+#dlgIg .ig-corpo{padding:1rem 1.25rem 1.25rem;display:grid;gap:.8rem}
+#dlgIg .ig-corpo p{margin:0;white-space:pre-line}
 @media (max-width:1000px){.mural{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:620px){.mural{grid-template-columns:repeat(2,1fr)}}
 
@@ -867,6 +879,11 @@ dialog::backdrop{background:rgba(8,12,30,.6)}
 </dialog>
 
 <!-- Login -->
+<dialog id="dlgIg" aria-labelledby="igTitulo">
+  <div class="dlg-topo"><div><h2 id="igTitulo">Postagem no Instagram</h2><p id="igData"></p></div><button class="x" data-fechar aria-label="Fechar">✕</button></div>
+  <div class="ig-foto"><img id="igFoto" src="" alt=""><button type="button" class="ig-seta ig-ant" id="igAnt" aria-label="Postagem anterior">‹</button><button type="button" class="ig-seta ig-prox" id="igProx" aria-label="Próxima postagem">›</button></div>
+  <div class="ig-corpo"><p id="igLegenda"></p><a id="igLink" class="btn" href="#" target="_blank" rel="noopener">Ver no Instagram ↗</a></div>
+</dialog>
 <dialog id="dlgLogin" aria-labelledby="loginTitulo">
   <div class="dlg-topo"><div><h2 id="loginTitulo">Área logada</h2><p>Acesso para quem cuida do site.</p></div><button class="x" data-fechar aria-label="Fechar">✕</button></div>
   <form class="form" id="formLogin">
@@ -1031,16 +1048,16 @@ const DEFAULTS = {
     { id:'v4', titulo:'Ponteio de viola ao pôr do sol', url:'', duracao:'' }
   ],
   instagram: [
-    { id:'p1', imagem:'', legenda:'Amizade, música e tradição. Seja bem-vindo ao nosso perfil!', data:'2026-11-20', url:'' },
-    { id:'p2', imagem:'', legenda:'Próxima apresentação: 1º Festival Cultural da Longevidade, no Espaço Cultural Casa do Samba.', data:'2026-10-18', url:'' },
-    { id:'p3', imagem:'', legenda:'Rifa solidária para comprar os equipamentos de som do grupo. Participe!', data:'2026-10-10', url:'' },
-    { id:'p4', imagem:'', legenda:'Ensaio com a turma toda reunida, viola afinada e chapéu na cabeça.', data:'2026-10-03', url:'' },
-    { id:'p5', imagem:'', legenda:'Quem tem viola no peito não carece de luar.', data:'2026-09-26', url:'' },
-    { id:'p6', imagem:'', legenda:'Bastidores da apresentação: casa cheia e muita prosa.', data:'2026-09-19', url:'' },
-    { id:'p7', imagem:'', legenda:'Pôr do sol na serra e uma moda antiga para acompanhar.', data:'2026-09-12', url:'' },
-    { id:'p8', imagem:'', legenda:'Obrigado a todos que vieram prestigiar a música caipira!', data:'2026-09-05', url:'' },
-    { id:'p9', imagem:'', legenda:'Cebolão em Mi: a afinação que embala nossas modas.', data:'2026-08-29', url:'' },
-    { id:'p10', imagem:'', legenda:'Nasce o Grupo Amigos da Viola de Atibaia.', data:'2026-08-22', url:'' }
+    { id:'ig1', imagem:'assets/instagram/DgVKXO6ShE2.jpg', legenda:'Muito obrigada a essa comunidade maravilhosa, que cantou, participou e trouxe ainda mais alegria e animação à nossa apresentação! Foi especial compartilhar esse momento com vocês! ❤️\n\n#CapelaSantoAntônio', data:'2026-11-29', url:'https://www.instagram.com/reel/DgVKXO6ShE2/' },
+    { id:'ig2', imagem:'assets/instagram/DgVBZQRm0IE.jpg', legenda:'A Capela de Santo Antônio, nosso muito obrigado!', data:'2026-11-29', url:'https://www.instagram.com/p/DgVBZQRm0IE/' },
+    { id:'ig3', imagem:'assets/instagram/DgU_M1JyNCU.jpg', legenda:'Noite sertaneja na Capela de Santo Antônio, Maracanã - Atibaia SP\n\nMuito obrigada a essa comunidade maravilhosa, que cantou, participou e trouxe ainda mais alegria e animação à nossa apresentação!\nFoi especial compartilhar esse momento com vocês! ❤️', data:'2026-11-29', url:'https://www.instagram.com/reel/DgU_M1JyNCU/' },
+    { id:'ig4', imagem:'assets/instagram/De7s_k3yZfA.jpg', legenda:'', data:'2026-10-25', url:'https://www.instagram.com/reel/De7s_k3yZfA/' },
+    { id:'ig5', imagem:'assets/instagram/De7tIYCSqC5.jpg', legenda:'', data:'2026-10-25', url:'https://www.instagram.com/p/De7tIYCSqC5/' },
+    { id:'ig6', imagem:'assets/instagram/De7s71hSaCD.jpg', legenda:'', data:'2026-10-25', url:'https://www.instagram.com/p/De7s71hSaCD/' },
+    { id:'ig7', imagem:'assets/instagram/De0KbaLyUBo.jpg', legenda:'', data:'2026-10-22', url:'https://www.instagram.com/reel/De0KbaLyUBo/' },
+    { id:'ig8', imagem:'assets/instagram/Dez6QxfSxkF.jpg', legenda:'', data:'2026-10-22', url:'https://www.instagram.com/reel/Dez6QxfSxkF/' },
+    { id:'ig9', imagem:'assets/instagram/Dez5TbGS0Tr.jpg', legenda:'', data:'2026-10-22', url:'https://www.instagram.com/reel/Dez5TbGS0Tr/' },
+    { id:'ig10', imagem:'assets/instagram/Dez4-9gmwxe.jpg', legenda:'', data:'2026-10-22', url:'https://www.instagram.com/p/Dez4-9gmwxe/' }
   ],
   parceiros: [
     { id:'c1', nome:'Espaço Cultural Casa do Samba', logo:'', url:'', descricao:'Casa de muitas apresentações do grupo' }
@@ -1061,6 +1078,9 @@ function normalizar(d) {
   // Moda da Pedra Grande removida do repertório em 09/12/2026: some
   // também para quem já tinha os dados salvos no navegador.
   n.musicas = n.musicas.filter(x => x.id !== 'm1' && x.titulo !== 'Moda da Pedra Grande');
+  // Mural antigo tinha postagens de exemplo sem link: quem já tinha os
+  // dados salvos no navegador passa a ver as 10 postagens reais.
+  if (!n.instagram.some(x => x.url)) n.instagram = clone(DEFAULTS.instagram);
   // Links do YouTube publicados depois: quem já tinha os dados salvos
   // no navegador, sem o link, passa a receber o link padrão da música.
   n.musicas.forEach(x => { if (!x.youtube) { const pad = DEFAULTS.musicas.find(y => y.id === x.id); if (pad && pad.youtube) x.youtube = pad.youtube; } });
@@ -1527,11 +1547,27 @@ function postPintado(i, txt) {
 function renderInstagram() {
   const posts = D.instagram.slice(0, 10);
   $('#mural').innerHTML = posts.map((p, i) => `
-    <a class="post" href="${esc(p.url || linkIg(D.geral.instagram))}" target="_blank" rel="noopener">
-      <div class="img">${p.imagem ? `<img src="${esc(p.imagem)}" alt="" loading="lazy">` : postPintado(i)}<svg class="ig" aria-hidden="true"><use href="#i-insta"/></svg></div>
-      <div class="txt"><p>${esc(p.legenda)}</p>${p.data ? `<time datetime="${esc(p.data)}">${fmtData(p.data)}</time>` : ''}</div>
-    </a>`).join('') || '<p>Nenhuma postagem cadastrada.</p>';
+    <button type="button" class="post" data-ig="${i}" aria-label="Ampliar postagem ${i + 1} de ${posts.length}${p.data ? ', de ' + fmtData(p.data) : ''}">
+      <span class="img">${p.imagem ? `<img src="${esc(p.imagem)}" alt="" loading="lazy">` : postPintado(i)}<svg class="ig" aria-hidden="true"><use href="#i-insta"/></svg>${p.url && p.url.includes('/reel/') ? '<span class="selo">▶ Reel</span>' : ''}</span>
+      <span class="txt">${p.legenda ? `<span class="leg">${esc(p.legenda)}</span>` : ''}${p.data ? `<time datetime="${esc(p.data)}">${fmtData(p.data)}</time>` : ''}</span>
+    </button>`).join('') || '<p>Nenhuma postagem cadastrada.</p>';
 }
+let igIdx = 0;
+function abrirIg(i) {
+  const posts = D.instagram.slice(0, 10); if (!posts.length) return;
+  igIdx = ((i % posts.length) + posts.length) % posts.length;
+  const p = posts[igIdx];
+  const img = $('#igFoto');
+  img.src = p.imagem || '';
+  img.alt = p.legenda ? p.legenda.slice(0, 120) : 'Postagem no Instagram';
+  $('#igTitulo').textContent = 'Postagem ' + (igIdx + 1) + ' de ' + posts.length;
+  $('#igData').textContent = (p.data ? fmtData(p.data) : '') + (p.url && p.url.includes('/reel/') ? ' · Reel' : '');
+  $('#igLegenda').textContent = p.legenda || 'Postagem sem legenda.';
+  $('#igLink').href = p.url || linkIg(D.geral.instagram);
+  abrirDialogo($('#dlgIg'));
+}
+$('#igAnt').addEventListener('click', () => abrirIg(igIdx - 1));
+$('#igProx').addEventListener('click', () => abrirIg(igIdx + 1));
 function renderParceiros() {
   const lista = D.parceiros.map(p => {
     const tag = p.url ? 'a' : 'div';
@@ -2085,9 +2121,10 @@ $('#dlgAdmin').addEventListener('submit', e => {
    Eventos gerais
    ========================================================= */
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-ouvir],[data-cifra],[data-ics],[data-ritmo]'); if (!b) return;
+  const b = e.target.closest('[data-ouvir],[data-cifra],[data-ics],[data-ritmo],[data-ig]'); if (!b) return;
   if (b.dataset.ouvir) tocarPrevia(b.dataset.ouvir);
   else if (b.dataset.cifra) abrirCifra(b.dataset.cifra);
+  else if (b.dataset.ig !== undefined) abrirIg(+b.dataset.ig);
   else if (b.dataset.ics) { const ev = D.agenda.find(a => a.id === b.dataset.ics); if (ev) gerarICS(ev); }
   else if (b.dataset.ritmo !== undefined) { filtroRitmo = b.dataset.ritmo; renderMusicas(); }
 });

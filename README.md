@@ -18,8 +18,9 @@ Publicado em: https://ederdandan.github.io/amigosdaviolaatibais_v1/
 
 - `index.html` — site completo em um arquivo só (o logo oficial está embutido)
 - `logo-amigos-da-viola.jpg` — logo oficial do grupo (240×240)
+- `assets/instagram/` — fotos das 10 últimas postagens reais do Instagram (miniaturas e foto ampliada do modal)
 - `audio/` — trechos de 30 s extraídos das gravações originais das 7 músicas do repertório (MP3 128k, `<id do vídeo>-30s.mp3`)
 
 ## Pendente de validação
 
-- Integrantes ainda sem nomes/fotos oficiais, agenda com datas de exemplo, vídeos e posts do Instagram sem links reais — ver o site antes de divulgar
+- Integrantes ainda sem nomes/fotos oficiais, agenda com datas de exemplo, vídeos sem links reais — ver o site antes de divulgar
